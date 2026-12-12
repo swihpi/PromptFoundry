@@ -111,7 +111,48 @@ final class WorkspaceViewModel: ObservableObject {
         codexModels.first(where: { $0.id == draft.codexModel })?.supportedEfforts ?? ReasoningEffort.allCases
     }
 
+    enum Navigation {
+        case new, open(PromptRecord), duplicate(PromptRecord)
+    }
+    @Published var pendingNavigation: Navigation?
+    @Published var documentID = UUID()
+    @Published var searchRequest = UUID()
+
+    // A sidebar click can arrive before the automatic save debounce fires.
+    func navigate(_ destination: Navigation) {
+        if case .open(let record) = destination, selectedID == record.id { return }
+        if (!draft.originalIdea.isEmpty || !draft.professionalPrompt.isEmpty),
+           draft != selectedRecord?.makeDraft() {
+            guard selectedID != nil, UserDefaults.standard.bool(forKey: SettingsKeys.automaticSave) else {
+                pendingNavigation = destination
+                return
+            }
+            do { _ = try library.save(draft: draft, existingID: selectedID) }
+            catch { presentError(error.localizedDescription); return }
+        }
+        performNavigation(destination)
+    }
+
+    func resolveNavigation(save: Bool) {
+        guard let destination = pendingNavigation else { return }
+        pendingNavigation = nil
+        if save {
+            do { _ = try library.save(draft: draft, existingID: selectedID) }
+            catch { presentError(error.localizedDescription); return }
+        }
+        performNavigation(destination)
+    }
+
+    private func performNavigation(_ destination: Navigation) {
+        switch destination {
+        case .new: newPrompt()
+        case .open(let record): select(record)
+        case .duplicate(let record): duplicate(record)
+        }
+    }
+
     func newPrompt() {
+        documentID = UUID()
         stopGeneration()
         clarificationAnswers = [:]
         contextFileIDs = []
@@ -130,6 +171,7 @@ final class WorkspaceViewModel: ObservableObject {
     }
 
     func select(_ record: PromptRecord) {
+        documentID = UUID()
         stopGeneration()
         clarificationAnswers = [:]
         contextFileIDs = []
@@ -282,7 +324,10 @@ final class WorkspaceViewModel: ObservableObject {
     }
 
     func rename(_ record: PromptRecord, title: String) {
-        do { try library.rename(record, to: title) }
+        do {
+            try library.rename(record, to: title)
+            if selectedID == record.id { draft.title = record.title }
+        }
         catch { errorMessage = error.localizedDescription }
     }
 
@@ -314,7 +359,10 @@ final class WorkspaceViewModel: ObservableObject {
         }
     }
 
-    func removeAttachment(_ reference: PromptFileReference) { draft.attachments.removeAll { $0.id == reference.id } }
+    func removeAttachment(_ reference: PromptFileReference) {
+        contextFileIDs.remove(reference.id)
+        draft.attachments.removeAll { $0.id == reference.id }
+    }
 
     func prepareCodexReview(desktop: Bool = true) {
         guard canUsePrompt else { return }
@@ -445,7 +493,13 @@ final class WorkspaceViewModel: ObservableObject {
 
     func restore(_ version: PromptVersion) {
         guard let record = selectedRecord else { return }
-        do { draft = try library.restore(version: version, into: record); showVersionBrowser = false; showFeedback(.saved) }
+        do {
+            draft = try library.restore(version: version, into: record)
+            clarificationAnswers = [:]
+            contextFileIDs = []
+            showVersionBrowser = false
+            showFeedback(.saved)
+        }
         catch { errorMessage = error.localizedDescription }
     }
 
@@ -460,7 +514,7 @@ final class WorkspaceViewModel: ObservableObject {
     }
 
     private func autosaveIfNeeded() {
-        guard UserDefaults.standard.bool(forKey: SettingsKeys.automaticSave), !loadingDraft, selectedID != nil,
+        guard UserDefaults.standard.bool(forKey: SettingsKeys.automaticSave), !loadingDraft, selectedID != nil, draft != selectedRecord?.makeDraft(),
               !draft.originalIdea.isEmpty || !draft.professionalPrompt.isEmpty else { return }
         do { _ = try library.save(draft: draft, existingID: selectedID) }
         catch { errorMessage = error.localizedDescription }

@@ -1,32 +1,25 @@
-# PromptFoundry V2
+# PromptFoundry 3.0
 
-**Turn a rough idea into a complete, professional prompt—and carry it into Codex without rebuilding the brief by hand.**
+Turn a rough idea into an editable prompt on your Mac. Review the assumptions, answer open questions, then copy the result, export it or open a draft in Codex.
 
-PromptFoundry is a native macOS prompt-development workspace for people who know what they want to accomplish but do not want to spend their time manually assembling a long prompt-engineering template. It preserves the user’s intent, adds only useful execution structure, exposes assumptions and missing information, and keeps the finished prompt editable.
+**[Download 3.0.0 for macOS](https://github.com/swihpi/PromptFoundry/releases/download/v3.0.0/PromptFoundry-V3-3.0.0-unsigned.dmg)** · [What's new](#whats-new-in-30) · [Release notes](https://github.com/swihpi/PromptFoundry/releases/tag/v3.0.0)
 
-It sits between the first thought and the final AI task. Instead of asking users to become prompt engineers, it lets them describe what is on their mind and then helps turn that description into a dependable brief another AI system can understand and execute.
-
-> This is the official source repository. It contains **no developer API key, Codex token, user credentials, personal filesystem paths, prompt history, or private user data**. The ready-to-install DMG is published separately as a GitHub Release asset.
-
-![PromptFoundry V2 editorial workspace with a reading-list app brief](Docs/screenshots/v2/01-editorial-workspace.png)
-
-**Version 2.0.0 is available for macOS.** V2 brings a new dark editorial workspace, optional clarification answers, explicit file-content context, safer generation, and version comparison. [Read the changelog](CHANGELOG.md).
+![Library showing the idea and formatted prompt in document view](Docs/screenshots/v3/library.png)
 
 ## Download and install
 
-Download **[PromptFoundry V2 — macOS DMG](https://github.com/swihpi/PromptFoundry/releases/download/v2.0.0/PromptFoundry-V2-2.0.0-unsigned.dmg)** from the official GitHub release. The app requires an Apple Silicon Mac running macOS 14 or later and a local Codex installation through ChatGPT or the Codex CLI.
+Use an Apple silicon Mac running macOS 14 or later. The default refinement provider uses your local Codex installation and account.
 
 | Version | Installer | Release notes |
 | --- | --- | --- |
-| **V2 · 2.0.0 — current** | [Download V2 DMG](https://github.com/swihpi/PromptFoundry/releases/download/v2.0.0/PromptFoundry-V2-2.0.0-unsigned.dmg) | [V2 release](https://github.com/swihpi/PromptFoundry/releases/tag/v2.0.0) |
+| **V3 · 3.0.0 — current** | [Download V3 DMG](https://github.com/swihpi/PromptFoundry/releases/download/v3.0.0/PromptFoundry-V3-3.0.0-unsigned.dmg) | [V3 release](https://github.com/swihpi/PromptFoundry/releases/tag/v3.0.0) |
+| V2 · 2.0.0 | [Download V2 DMG](https://github.com/swihpi/PromptFoundry/releases/download/v2.0.0/PromptFoundry-V2-2.0.0-unsigned.dmg) | [V2 release](https://github.com/swihpi/PromptFoundry/releases/tag/v2.0.0) |
 | V1 · 1.0.0 — previous | [Download original V1 DMG](https://github.com/swihpi/PromptFoundry/releases/download/v1.0.0/PromptFoundry-1.0.0-unsigned.dmg) | [V1 release](https://github.com/swihpi/PromptFoundry/releases/tag/v1.0.0) |
 
-The V1 release and installer are preserved at their original URLs. V2 installs as **PromptFoundry-V2.app**, so both versions can coexist. On its first launch, V2 copies an existing V1 prompt library into a separate V2 store without saving changes to the V1 store. Later edits are independent; the two libraries do not synchronize. V2 has separate preferences and optional API-key storage, while its default provider uses the user's existing Codex authentication.
-
-1. Open the downloaded DMG.
-2. Drag **PromptFoundry-V2** into the **Applications** shortcut shown in the DMG.
-3. Open PromptFoundry-V2 from the Applications folder.
-4. Complete the five-step setup assistant described below.
+1. Save your work and quit V2. For a backup, use **Settings → General → Export Library** before quitting.
+2. Open the DMG and drag **PromptFoundry-V3.app** into Applications. Launch that copy.
+3. **V2 users** keep the same local library, versions and preferences. There is no manual import. V2 and V3 share storage, so run one at a time. **V1 users** retain the separate original library and the existing one-time import behavior.
+4. On a new setup, follow the assistant to connect your own Codex installation and select a projects folder.
 
 ### If macOS Gatekeeper blocks the app
 
@@ -35,6 +28,7 @@ This community build is deliberately distributed without an Apple Developer ID s
 Only override Gatekeeper when the DMG came from this repository's official release and its checksum matches the value below:
 
 ```text
+V3 SHA-256: 7185e651d9cdb6b5a9569b7a71ff1b831d5d6ba7cd57d72400707f74b7bc8cbd
 V2 SHA-256: d9845670734b1573989fd8c853813636ccfa8952f329f08b335beb85b9804b36
 V1 SHA-256: 378ac6370cd1e5c902dfc99d1645242269eea14ac53c3f76eccfb773744a84d9
 ```
@@ -42,24 +36,57 @@ V1 SHA-256: 378ac6370cd1e5c902dfc99d1645242269eea14ac53c3f76eccfb773744a84d9
 The usual one-time opening process is:
 
 1. In Finder, open **Applications**.
-2. Control-click (or right-click) **PromptFoundry-V2**, choose **Open**, and then choose **Open** again if macOS offers that confirmation.
+2. Control-click (or right-click) **PromptFoundry-V3**, choose **Open**, and then choose **Open** again if macOS offers that confirmation.
 3. If macOS still blocks it, open **System Settings → Privacy & Security**.
-4. Scroll to the **Security** section, find the message about PromptFoundry-V2, and click **Open Anyway**. On recent macOS versions this may be the required route after the first blocked launch.
+4. Scroll to the **Security** section, find the message about PromptFoundry-V3, and click **Open Anyway**. On recent macOS versions this may be the required route after the first blocked launch.
 5. Authenticate with the Mac user's password or Touch ID if macOS asks, then confirm **Open**.
 
 Do not disable Gatekeeper globally. The per-app **Open** or **Open Anyway** action is the narrow, reversible exception intended for a specific app the user has independently verified.
 
-## What is new in V2
+## What’s new in 3.0
 
-### A workspace designed around reading and writing
+### Read the result and edit the source
 
-The dark editorial interface replaces the old sidebar-heavy composition with horizontal library navigation, recent prompt shortcuts, larger proportional typography, and aligned text editors. The library panel still provides search, tags, favorites, recently used items, sorting, rename, duplication, export, and deletion. Prompt depth sits below the rough idea, and the professional prompt has separate editing, shaping, and handoff actions.
+Document view places your idea above the generated prompt in a single reading column. Headings stand out, and fenced code uses a monospaced font. Click **Edit** to work on the original text, including Markdown markers. **Preview** returns to the formatted view. Copy and handoff still use the underlying prompt text. You can also start with **Write a prompt yourself** and skip generation.
 
-### Answer the gaps before refining again
+### Keep the idea beside the prompt
 
-**Answer & Refine** turns questions and missing information into optional answer fields. Answers are appended to Additional Context and used by **Apply Answers & Improve**, so the next revision is informed by the user's facts rather than guesses. This keeps the quick first-draft workflow while giving users a direct route to a more accurate brief.
+Press **⌥⌘2** to switch to split view. Drag the divider to give a long brief or a detailed answer more room. The idea pane keeps the depth slider visible. Choose **Apply to Prompt** to adjust the existing result, or **Generate again** to start from the idea. PromptFoundry remembers your layout.
 
-![Optional answers in PromptFoundry V2](Docs/screenshots/v2/02-answer-and-refine.png)
+![Graphite showing the same example in split view](Docs/screenshots/v3/graphite.png)
+
+### Choose your appearance independently
+
+V2 used a fixed dark appearance. V3 follows macOS by default. In **Settings → General**, select **Library** for a light workspace with sage accents or **Graphite** for dark surfaces and muted lavender controls. Either appearance works in either layout.
+
+### Find a previous draft without leaving the editor
+
+The searchable sidebar replaces the horizontal library controls and recent-prompt strip. Press **⌘F** to reveal and focus search, or **⌃⌘S** to hide or show the sidebar. Filter by favorites, recent use or tags. Right-click a saved prompt to rename, duplicate, favorite, export or delete it.
+
+### Answer only the questions that matter
+
+When the result includes questions or missing information, **Clarify** shows the number of open items. The sheet combines duplicate questions and tracks how many you have answered. For the reading-list example, you could specify the minimum macOS version and leave export ordering open. **Apply & improve** adds your answers to Additional Context and requests a revision. **Later** returns to the draft without requesting one.
+
+![Optional clarification questions for the reading-list example](Docs/screenshots/v3/clarify.png)
+
+### Where the V2 controls moved
+
+| What you want to do | Where to find it in V3 |
+| --- | --- |
+| Change target, task, depth, files, tags, context or refinement model | **Options** beside Your idea |
+| Paste, clear, check word and character counts or expand the document editor | **…** beside Options |
+| Improve, shorten, expand, regenerate or keep your voice | **Refine** beside Prompt |
+| Compare or restore earlier results | **Versions** in the toolbar |
+| Export Markdown or plain text, set execution options or create a Codex task | **…** beside Copy |
+| Review the full prompt and folder before opening a desktop draft | **Run in Codex** or **⇧⌘Return** |
+
+### Protect edits when switching prompts
+
+With automatic saving enabled, selecting another prompt now saves pending edits to an existing record immediately, even before the usual autosave delay expires. A new unsaved draft or a manual edit with autosave off offers **Save**, **Discard** and **Cancel**. Renaming the active library item updates its editor title too.
+
+File contents remain opt-in. The workspace shows how many files are selected for inclusion. Removing a reference clears its selection, and restoring an earlier version clears temporary file selections and unapplied answers. Generation still keeps the last completed result available if a replacement fails or is cancelled.
+
+## File context, versions and handoff
 
 ### Decide what a referenced file contributes
 
@@ -71,7 +98,7 @@ Generation streams into a temporary preview while the previous completed prompt 
 
 ### Understand a revision before restoring it
 
-The Versions window compares a selected version with the current prompt. Red lines show removed text; blue lines show additions. Users can turn comparison off for a plain preview or restore a previous version, preserving the result they are replacing.
+The Versions window compares a selected version with the current prompt. Minus signs mark removals and plus signs mark additions. Users can turn comparison off for a plain preview or restore a previous version, preserving the result they are replacing.
 
 ![Line comparison in the V2 Versions window](Docs/screenshots/v2/03-version-comparison.png)
 
@@ -85,7 +112,7 @@ The handoff screenshot uses `/tmp/PromptFoundry-Example` as a generic demonstrat
 
 ## First-launch setup
 
-The setup screenshots below document the shared five-step flow retained from V1; the V2 workspace screenshots above show the current interface. Current Codex installations may use a newer executable location than the one shown in the historical setup captures.
+The setup screenshots below document the shared five-step flow retained from V1; the comparison and handoff images above are historical V2 examples. Current Codex installations may use a newer executable location than the one shown in the historical setup captures.
 
 PromptFoundry does not ship with somebody else's API key or account. The setup assistant connects the app to the Codex installation and authentication that already belong to the user of the Mac. It also establishes a normal projects folder so Codex handoffs do not interrupt the workflow with an unexplained directory picker.
 
@@ -131,7 +158,7 @@ This is different from attaching one generic “mega-template” to every reques
 
 PromptFoundry treats prompt development as an editable workflow:
 
-1. Write naturally in the **Rough Idea** editor.
+1. Write naturally in the **Your idea** editor.
 2. Choose the target and task type—or let the app infer the task type.
 3. Set **Prompt Depth** from 1 to 10.
 4. Generate a structured professional prompt with a signed-in local Codex account by default.
@@ -170,14 +197,14 @@ A professional prompt improves the quality of the starting conditions. It cannot
 
 In practice, this can mean reaching the intended outcome in fewer iterations, spending less time correcting avoidable misunderstandings, and receiving results that are easier to assess because success criteria were defined before the work began. The professional prompt also becomes a durable artifact that can be reused with a colleague, another model, or a later version of the same project.
 
-## The Rough Idea side
+## Writing your idea
 
-The left workspace is deliberately approachable: users can begin with ordinary language instead of learning prompt-engineering syntax. It preserves the speed and freedom of writing a quick thought while offering optional controls when more context is available. A user can enter one sentence and generate immediately, or progressively add files, background, tags, task type, and model preferences.
+In **Your idea**, users can begin with ordinary language instead of learning prompt-engineering syntax. It preserves the speed and freedom of writing a quick thought while offering optional controls when more context is available. A user can enter one sentence and generate immediately, or progressively add files, background, tags, task type, and model preferences.
 
 - **Target** — Codex, ChatGPT, General AI, Writing, Research, Coding, Troubleshooting, or a custom destination.
 - **Task type** — select a category or use Automatic so the refiner can adapt the structure.
 - **Prompt Depth** — controls completeness from 1 (essential) to 10 (exhaustive), with 5 as the comprehensive default.
-- **Rough Idea editor** — a large multiline editor with word and character counts.
+- **Your idea** — a large multiline editor with word and character counts.
 - **Additional Context** — optional background, constraints, audience, environment, or desired tone.
 - **Files** — references local files, with explicit **Use contents** selection for supported text during refinement.
 - **Tags** — organizes prompts for later search and reuse.
@@ -200,7 +227,7 @@ Level 5 is the deliberate default because it aims to be comprehensive enough for
 
 Changing depth after generation can resize the existing prompt rather than forcing the user to start again. This makes the slider useful both before and after generation: start with the default, inspect the result, then make it leaner for a straightforward task or deeper when the consequences justify more precision.
 
-## The Professional Prompt side
+## Reviewing the prompt
 
 The generated prompt remains a real editor—not a locked preview. This is important because refinement should support the user’s judgment, not replace it. Users can read the complete result, change any sentence, preserve language that matters personally, and decide whether the prompt is ready before it reaches another system.
 
@@ -213,7 +240,7 @@ The generated prompt remains a real editor—not a locked preview. This is impor
 - **More Detail** to expand relevant implementation and verification guidance.
 - **Keep My Voice** to protect important wording and tone.
 - **Versions** to compare changes, preview and restore earlier results.
-- **Answer & Refine** to answer questions or missing information and use those facts in the next revision.
+- **Clarify** to answer questions or missing information and use those facts in the next revision.
 - Expandable sections for **What Was Added**, **Assumptions Made**, **Missing Information**, **Questions Worth Answering**, and **Potential Risks or Ambiguities**.
 - **Codex Execution** controls for model, reasoning effort, and Read Only, Workspace Write, or Full Access file permissions where supported.
 
@@ -274,7 +301,7 @@ Prompt work can contain unpublished product ideas, client context, research ques
 - Libraries can be exported, backed up, imported, and restored.
 - Optional API credentials are stored in macOS Keychain with device-only accessibility—not in source, UserDefaults, SwiftData, logs, or exports.
 - Complete user prompts are not logged by default.
-- There are no PromptFoundry accounts, analytics, advertising, or cloud synchronization in V1 or V2. Refinement still uses the selected external AI provider.
+- There are no PromptFoundry accounts, analytics, advertising, or cloud synchronization. Refinement still uses the selected external AI provider.
 
 Local-first does not mean locked in: users can export individual prompts or back up and restore the wider library. Exported prompt content is user-controlled, while sensitive Keychain material and security-scoped bookmarks are excluded from library exports.
 
@@ -284,11 +311,11 @@ PromptFoundry’s native Settings window is organized into focused areas. Defaul
 
 ### General
 
-General settings control how PromptFoundry fits into everyday Mac use. V2 uses the dark editorial theme, automatic saving protects meaningful edits, and history tools make it possible to move or restore the local library deliberately.
+General settings control how PromptFoundry fits into everyday Mac use. Choose the default appearance, control automatic saving and manage the local library.
 
 - Default target.
 - Automatic saving for meaningful edits.
-- Fixed dark editorial appearance in V2.
+- System, Library (light) or Graphite (dark).
 - Local database location.
 - Library export, import, and strongly confirmed deletion.
 
@@ -322,6 +349,9 @@ Codex settings define the normal destination for implementation work. An automat
 
 The keyboard shortcuts cover the complete core workflow—from a new rough idea to generation, saving, copying, search, and Codex handoff. They are mirrored by visible controls, so keyboard efficiency does not come at the cost of discoverability.
 
+- `⌘F` — Search Library
+- `⌃⌘S` — Toggle Library
+- `⌥⌘2` — Toggle Split View
 - `⌘N` — New Prompt
 - `⌘↩` — Generate Professional Prompt
 - `⇧⌘↩` — Run in Codex
@@ -334,15 +364,13 @@ The keyboard shortcuts cover the complete core workflow—from a new rough idea 
 
 Each saved prompt can retain the original idea, professional prompt, context, target, task type, depth, models, reasoning, sandbox choice, assumptions, additions, missing information, questions, risks, tags, favorite status, dates, attachments, and previous versions.
 
-The library panel supports search, complete workspace recall, favorites, recently used items, sorting, duplication, rename, export, and deletion. Recent prompt shortcuts also appear above the two editors. This turns prompt preparation from a disposable chat step into a reusable professional library.
+The library panel supports search, complete workspace recall, favorites, recently used items, sorting, duplication, rename, export, and deletion. Choose Recently Used to revisit prompts from the past 30 days. This turns prompt preparation from a disposable chat step into a reusable professional library.
 
 Complete recall matters because the professional prompt alone is not the whole decision record. Reopening an item also restores the rough idea and the settings that shaped it, making it easier to understand why a prompt looks the way it does. Version preservation lets users experiment with a shorter or deeper result without silently destroying an earlier draft that may still be valuable.
 
 ## Example shown here
 
-The V2 screenshots show a local macOS reading-list app brief. A rough idea is expanded into requirements, scope boundaries, persistence, export behavior and verification. The clarification and comparison captures show how to review and refine that starting brief.
-
-![PromptFoundry V2 turning a reading-list app idea into a professional prompt](Docs/screenshots/v2/01-editorial-workspace.png)
+The V3 screenshots use fictional data. The example starts with a request for a local reading list with search and Markdown export. The prompt specifies how to store books and search by title or author. Clarify asks which macOS versions to support and how to organize the export.
 
 ### Historical V1 example — GarageBand
 
@@ -356,9 +384,9 @@ That example illustrates the central product idea: preserve the creative request
 
 ## Project status
 
-PromptFoundry V2 2.0.0 is the current unsigned, unnotarized Apple Silicon DMG in [GitHub Releases](https://github.com/swihpi/PromptFoundry/releases). The original V1 1.0.0 installer remains downloadable. This repository publishes the V2 source, verification utilities, Codex integration probe, packaging scripts, installation notes, changelog and selected screenshots.
+The build passed 14 core checks and six workflow checks, including rapid prompt switching, manual save decisions, cancellation, version preservation, file limits and comparison reconstruction. The packaged app passed signature verification and matched the release binary. The screenshots use fictional data. No live generation or Codex task submission was part of this release check.
 
-V2 was built and checked during implementation, including the existing verification suite, focused workflow checks, live Codex refinement, and installed-interface review. The aligned-editor update and this publication pass did not rerun application tests. Release packaging is checked separately. Desktop dispatch was accepted by macOS, but visual confirmation inside Codex was unavailable because computer access to that app was blocked. See [CHANGELOG.md](CHANGELOG.md) for the release boundaries.
+[Read the changelog](CHANGELOG.md) for all releases.
 
 ## Build from source
 
@@ -370,7 +398,7 @@ cd PromptFoundry
 ./script/build_and_run.sh --build-only
 ```
 
-The staged app is written to `dist/PromptFoundry-V2.app`. To build the same unsigned DMG layout used for the public release:
+The staged app is written to `dist/PromptFoundry-V3.app`. To build the same unsigned DMG layout used for the public release:
 
 ```bash
 ./script/build_dmg.sh

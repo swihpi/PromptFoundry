@@ -32,19 +32,20 @@ struct PromptFoundryApp: App {
     }
 
     var body: some Scene {
-        WindowGroup("PromptFoundry V2", id: "main") {
+        WindowGroup("PromptFoundry V3", id: "main") {
             WorkspaceRootView(viewModel: appModel.workspace)
                 .environmentObject(appModel)
-                .frame(minWidth: 1_100, minHeight: 680)
-                .preferredColorScheme(.dark)
+                .frame(minWidth: 1_120, minHeight: 630)
+                .preferredColorScheme(preferredColorScheme)
         }
-        .defaultSize(width: 1_520, height: 900)
+        .windowToolbarStyle(.unified(showsTitle: false))
+        .defaultSize(width: 1_320, height: 820)
         .commands { PromptFoundryCommands(viewModel: appModel.workspace) }
 
         Settings {
             SettingsView()
                 .environmentObject(appModel)
-                .preferredColorScheme(.dark)
+                .preferredColorScheme(preferredColorScheme)
         }
     }
 
@@ -62,13 +63,17 @@ private struct PromptFoundryCommands: Commands {
 
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
-            Button("New Prompt") { viewModel.newPrompt() }
+            Button("New Prompt") { viewModel.navigate(.new) }
                 .keyboardShortcut("n", modifiers: .command)
         }
         CommandGroup(after: .saveItem) {
             Button("Save Prompt") { viewModel.save() }
                 .keyboardShortcut("s", modifiers: .command)
                 .disabled(viewModel.draft.originalIdea.isEmpty && viewModel.draft.professionalPrompt.isEmpty)
+        }
+        CommandGroup(after: .textEditing) {
+            Button("Search Library") { viewModel.searchRequest = UUID() }
+                .keyboardShortcut("f")
         }
         CommandMenu("Prompt") {
             Button("Generate Professional Prompt") { viewModel.generate() }

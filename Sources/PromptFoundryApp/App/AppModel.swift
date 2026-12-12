@@ -40,7 +40,7 @@ final class AppModel: ObservableObject {
                 UserDefaults.standard.set(true, forKey: "legacyLibraryCopiedV2")
                 if count > 0 { workspace.showFeedback(.imported(count)) }
             } catch {
-                workspace.presentError("Your original library could not be copied automatically. It remains in PromptFoundry; use Export Library there and Import Library in V2. \(error.localizedDescription)")
+                workspace.presentError("Your original library could not be copied automatically. It remains in PromptFoundry; use Export Library there and Import Library in V3. \(error.localizedDescription)")
             }
         }
     }

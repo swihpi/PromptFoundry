@@ -2,7 +2,7 @@
 set -euo pipefail
 
 MODE="${1:-run}"
-APP_NAME="PromptFoundry-V2"
+APP_NAME="PromptFoundry-V3"
 BUNDLE_ID="app.promptfoundry.PromptFoundryV2"
 MIN_SYSTEM_VERSION="14.0"
 
@@ -18,7 +18,9 @@ ICON_SOURCE="$ROOT_DIR/assets/PromptFoundryIcon.png"
 ICONSET_DIR="$DIST_DIR/PromptFoundry.iconset"
 ICON_FILE="$APP_RESOURCES/PromptFoundry.icns"
 
-pkill -x "$APP_NAME" >/dev/null 2>&1 || true
+if [[ "$MODE" != "--build-only" && "$MODE" != "build-only" ]]; then
+  pkill -x "$APP_NAME" >/dev/null 2>&1 || true
+fi
 
 cd "$ROOT_DIR"
 swift build --disable-sandbox -c release \
@@ -58,11 +60,11 @@ cat >"$INFO_PLIST" <<PLIST
   <key>CFBundleExecutable</key><string>$APP_NAME</string>
   <key>CFBundleIdentifier</key><string>$BUNDLE_ID</string>
   <key>CFBundleName</key><string>$APP_NAME</string>
-  <key>CFBundleDisplayName</key><string>PromptFoundry-V2</string>
+  <key>CFBundleDisplayName</key><string>PromptFoundry-V3</string>
   <key>CFBundleIconFile</key><string>PromptFoundry</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>2.0.0</string>
-  <key>CFBundleVersion</key><string>20</string>
+  <key>CFBundleShortVersionString</key><string>3.0.0</string>
+  <key>CFBundleVersion</key><string>30</string>
   <key>LSMinimumSystemVersion</key><string>$MIN_SYSTEM_VERSION</string>
   <key>NSPrincipalClass</key><string>NSApplication</string>
   <key>NSHighResolutionCapable</key><true/>

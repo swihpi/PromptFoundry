@@ -93,6 +93,38 @@ final class WorkflowTests {
         XCTAssertThrowsError(try FileContextReader.read(url))
     }
 
+    func testLibraryNavigation() throws {
+        let vm = try makeVM(ControlledRefiner())
+        let defaults = UserDefaults.standard
+        let key = SettingsKeys.automaticSave
+        let previous = defaults.object(forKey: key)
+        defer { defaults.set(previous, forKey: key) }
+        defaults.set(true, forKey: key)
+        vm.navigate(.new)
+        XCTAssertTrue(vm.pendingNavigation != nil)
+        vm.resolveNavigation(save: true)
+        let first = vm.library.records[0]
+        XCTAssertEqual(first.professionalPrompt, "Previous trusted prompt")
+        vm.draft.originalIdea = "Second idea"
+        vm.save()
+        let second = vm.selectedRecord!
+        vm.draft.originalIdea = "Last keystroke"
+        vm.navigate(.open(first))
+        XCTAssertEqual(second.originalIdea, "Last keystroke")
+        vm.rename(first, title: "Revised title")
+        XCTAssertEqual(vm.draft.title, "Revised title")
+        defaults.set(false, forKey: key)
+        vm.draft.originalIdea = "Uncommitted"
+        vm.navigate(.open(second))
+        XCTAssertEqual(vm.selectedID, first.id)
+        vm.pendingNavigation = nil
+        XCTAssertEqual(vm.draft.originalIdea, "Uncommitted")
+        vm.navigate(.open(second))
+        vm.resolveNavigation(save: false)
+        XCTAssertEqual(first.originalIdea, "Make a useful app")
+        XCTAssertEqual(vm.selectedID, second.id)
+    }
+
     func testComparisonRepresentsBothDocuments() {
         let lines = PromptComparison.lines(before: "A\nB\nC", after: "A\nD\nC\nE")
         XCTAssertEqual(lines.filter { $0.kind != .added }.map { String($0.text.dropFirst(2)) }.joined(separator: "\n"), "A\nB\nC")
@@ -113,6 +145,8 @@ enum WorkflowVerification {
         print("PASS replacement versions, clarification persistence and handoff modes")
         try await tests.testFileContextIsOptInAndBounded()
         print("PASS file context opt-in and size limits")
+        try tests.testLibraryNavigation()
+        print("PASS rapid library switching, rename and manual save decisions")
         tests.testComparisonRepresentsBothDocuments()
         print("PASS comparison reconstructs both documents")
     }

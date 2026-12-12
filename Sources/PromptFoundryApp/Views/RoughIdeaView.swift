@@ -7,48 +7,114 @@ struct RoughIdeaView: View {
     @State private var tagText = ""
     @AppStorage(SettingsKeys.refinementProvider) private var refinementProviderRaw = RefinementProvider.codex.rawValue
 
+    let split: Bool
+    @State private var showOptions = false
+    @State private var showContext = false
+    @State private var showDepth = false
+    @State private var expanded = false
+
+    private var empty: Bool { viewModel.draft.professionalPrompt.isEmpty && viewModel.generationState != .generating }
+
     var body: some View {
-        VStack(spacing: 0) {
-            paneHeader
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    selectors.frame(height: 40)
-                    ideaEditor
-                    depthControl
-                    Divider()
-                    contextSection
-                    attachmentsSection
-                    tagsSection
-                    refinerSection
+        VStack(alignment: .leading, spacing: split ? 22 : 12) {
+            HStack(spacing: 14) {
+                Text("Your idea").font(.system(size: split ? 24 : 16, weight: .semibold))
+                Spacer()
+                if !split {
+                    Button { showDepth.toggle() } label: {
+                        Text("\(viewModel.draft.target.rawValue)   ·   Depth \(viewModel.promptDepth)")
+                    }.popover(isPresented: $showDepth) { depthControl.frame(width: 350).padding() }
+                    .help("Adjust prompt depth")
                 }
-                .padding(18)
+                Button { showOptions.toggle() } label: {
+                    Label("Options", systemImage: "slider.horizontal.3")
+                }.help("Target, task, files, context, tags and refinement model")
+                .popover(isPresented: $showOptions) { options }
+                Menu {
+                    Button("Paste") { viewModel.pasteIdea() }
+                    Button("Clear") { viewModel.clearIdea() }.disabled(viewModel.draft.originalIdea.isEmpty)
+                    if !split { Button(expanded ? "Compact editor" : "Expand editor") { expanded.toggle() } }
+                    Divider()
+                    Text("\(viewModel.wordCount) words · \(viewModel.characterCount) characters")
+                } label: { Image(systemName: "ellipsis.circle") }
+                .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().accessibilityLabel("Idea actions")
+            }
+            .buttonStyle(.plain).disabled(viewModel.generationState == .generating)
+            if split {
+                ideaEditor.frame(minHeight: 140, maxHeight: .infinity)
+                if viewModel.characterCount < 150 && !empty {
+                    FoundryWave().frame(minHeight: 50, idealHeight: 112, maxHeight: 140)
+                }
+                depthControl
+                Divider()
+            } else {
+                ideaEditor.frame(height: expanded ? 300 : (empty ? 158 : 62))
+            }
+            if !viewModel.contextFileIDs.isEmpty {
+                Label("Including file contents · \(viewModel.contextFileIDs.count) selected", systemImage: "doc.text")
+                    .font(.callout).foregroundStyle(FoundryStyle.accent)
+            }
+            HStack(spacing: 14) {
+                Button { showContext = true; showOptions = true } label: {
+                    Label(viewModel.draft.attachments.isEmpty ? "Add context" : "\(viewModel.draft.attachments.count) files",
+                          systemImage: "paperclip")
+                }.buttonStyle(.plain).foregroundStyle(.secondary).disabled(viewModel.generationState == .generating)
+                if !viewModel.draft.additionalContext.isEmpty {
+                    Image(systemName: "text.append").help("Additional context included")
+                }
+                Spacer()
+                if viewModel.generationState == .generating {
+                    Button("Stop", systemImage: "stop.fill") { viewModel.stopGeneration() }.buttonStyle(FoundryAction())
+                } else {
+                    Button { viewModel.generate() } label: {
+                        Label(empty ? "Generate prompt" : "Generate again", systemImage: "wand.and.stars")
+                    }
+                    .buttonStyle(FoundryAction()).disabled(!viewModel.canGenerate)
+                    .help("Generate a new prompt from this idea (⌘↩)")
+                }
             }
         }
+        .padding(split ? 25 : 20)
+        .background(split ? Color.clear : FoundryStyle.inset, in: RoundedRectangle(cornerRadius: 18))
         .onAppear { if viewModel.draft.originalIdea.isEmpty { ideaFocused = true } }
-        .disabled(viewModel.generationState == .generating)
-        .onChange(of: viewModel.selectedID) {
+        .onChange(of: viewModel.documentID) {
+            expanded = false
             if viewModel.selectedID == nil { DispatchQueue.main.async { ideaFocused = true } }
         }
     }
 
-    private var paneHeader: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            HStack {
-                Text("Rough Idea")
-                    .font(.system(size: 36, weight: .bold))
-                Spacer()
-                Text("\(viewModel.wordCount) words · \(viewModel.characterCount) characters")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+    private var options: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                HStack {
+                    Text("Prompt options").font(.title2.bold())
+                    Spacer()
+                    Button("Done") { showOptions = false }
+                }
+                selectors.disabled(viewModel.generationState == .generating)
+                if !split { depthControl }
+                Divider()
+                Group {
+                    contextSection
+                    attachmentsSection
+                    tagsSection
+                    refinerSection
+                }.disabled(viewModel.generationState == .generating)
+            }.padding(24)
+        }.frame(width: 506, height: 490)
+    }
+
+    private var ideaEditor: some View {
+        ZStack(alignment: .topLeading) {
+            if viewModel.draft.originalIdea.isEmpty {
+                Text("Describe what you want to accomplish…")
+                    .foregroundStyle(.secondary).padding(.horizontal, 5).allowsHitTesting(false)
             }
-            TextField("Prompt title", text: $viewModel.draft.title)
-                .textFieldStyle(.plain)
-                .font(.system(size: 15, weight: .medium))
-                .accessibilityLabel("Prompt title")
-        }
-        .padding(.horizontal, 24)
-        .padding(.vertical, 22)
-        .frame(height: 116, alignment: .top)
+            TextEditor(text: $viewModel.draft.originalIdea)
+                .scrollContentBackground(.hidden).focused($ideaFocused)
+                .disabled(viewModel.generationState == .generating)
+                .accessibilityLabel("Rough idea")
+        }.font(.system(size: split ? 19 : 17)).lineSpacing(5)
     }
 
     private var selectors: some View {
@@ -76,7 +142,7 @@ struct RoughIdeaView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Prompt Depth").font(.subheadline.weight(.semibold))
-                    Text("Control completeness, not just length.")
+                    Text("How much to cover")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -96,8 +162,9 @@ struct RoughIdeaView: View {
             } maximumValueLabel: {
                 Text("10").font(.caption.monospacedDigit())
             }
+            .labelsHidden()
             HStack(alignment: .firstTextBaseline) {
-                Text("Essential").font(.caption2).foregroundStyle(.tertiary)
+                Text("Essential").font(.caption2).foregroundStyle(.secondary)
                 Spacer()
                 if viewModel.canUsePrompt {
                     Button("Apply to Prompt", systemImage: "arrow.triangle.2.circlepath") {
@@ -107,51 +174,15 @@ struct RoughIdeaView: View {
                     .disabled(viewModel.generationState == .generating)
                 }
                 Spacer()
-                Text("Exhaustive").font(.caption2).foregroundStyle(.tertiary)
-                Button { viewModel.generate() } label: { Label("Generate Prompt", systemImage: "wand.and.stars") }
-                    .buttonStyle(.borderedProminent).controlSize(.large).disabled(!viewModel.canGenerate)
+                Text("Exhaustive").font(.caption2).foregroundStyle(.secondary)
             }
         }
-        .padding(14)
         .help(depthDescription)
-    }
-
-    private var ideaEditor: some View {
-        VStack(alignment: .leading, spacing: 9) {
-            HStack {
-                Text("What do you want to accomplish?").font(.subheadline.weight(.semibold))
-                Spacer()
-                Button("Paste") { viewModel.pasteIdea() }.buttonStyle(.plain).foregroundStyle(FoundryStyle.accent)
-                Button("Clear") { viewModel.clearIdea() }.buttonStyle(.plain).foregroundStyle(FoundryStyle.accent)
-                    .disabled(viewModel.draft.originalIdea.isEmpty)
-            }
-            .frame(height: 20)
-            ZStack(alignment: .topLeading) {
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(.background.secondary)
-                    .strokeBorder(ideaFocused ? Color.accentColor : Color.secondary.opacity(0.22), lineWidth: ideaFocused ? 1.5 : 1)
-                if viewModel.draft.originalIdea.isEmpty {
-                    Text("Write naturally. Include the outcome you want, anything that must be preserved, and any limits you already know.")
-                        .foregroundStyle(.tertiary)
-                        .padding(.horizontal, 13)
-                        .padding(.vertical, 12)
-                        .allowsHitTesting(false)
-                }
-                TextEditor(text: $viewModel.draft.originalIdea)
-                    .font(.system(size: 16))
-                    .scrollContentBackground(.hidden)
-                    .padding(7)
-                    .focused($ideaFocused)
-                    .accessibilityLabel("Rough idea")
-            }
-            .frame(height: 280)
-            .disabled(viewModel.generationState == .generating)
-        }
-        .padding(14)
+        .disabled(viewModel.generationState == .generating)
     }
 
     private var contextSection: some View {
-        DisclosureGroup {
+        DisclosureGroup(isExpanded: $showContext) {
             TextEditor(text: $viewModel.draft.additionalContext)
                 .font(.callout)
                 .frame(minHeight: 90)
@@ -201,7 +232,7 @@ struct RoughIdeaView: View {
     private var tagsSection: some View {
         DisclosureGroup {
             VStack(alignment: .leading, spacing: 8) {
-                FlowTags(tags: viewModel.draft.tags, onRemove: viewModel.removeTag)
+                ScrollView(.horizontal) { FlowTags(tags: viewModel.draft.tags, onRemove: viewModel.removeTag) }
                 HStack {
                     TextField("Add a tag", text: $tagText)
                         .onSubmit { addTag() }

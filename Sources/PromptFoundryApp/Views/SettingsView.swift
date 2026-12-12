@@ -40,7 +40,11 @@ struct SettingsView: View {
             Section("Defaults") {
                 Picker("Target", selection: $targetRaw) { ForEach(PromptTarget.allCases) { Text($0.rawValue).tag($0.rawValue) } }
                 Toggle("Save meaningful edits automatically", isOn: $automaticSave)
-                LabeledContent("Appearance", value: "Dark · V2 editorial theme")
+                Picker("Appearance", selection: $appearance) {
+                    Text("System").tag("system")
+                    Text("Library · Light").tag("light")
+                    Text("Graphite · Dark").tag("dark")
+                }.pickerStyle(.segmented)
             }
             Section("Local History") {
                 LabeledContent("Database") { Text(appModel.persistence.storeURL?.path ?? "Temporary in-memory store").lineLimit(1).truncationMode(.middle) }
@@ -141,6 +145,8 @@ struct SettingsView: View {
                 ShortcutRow(action: "Run in Codex", keys: "⇧⌘↩")
                 ShortcutRow(action: "Save", keys: "⌘S")
                 ShortcutRow(action: "Copy Professional Prompt", keys: "⇧⌘C")
+                ShortcutRow(action: "Toggle Library", keys: "⌃⌘S")
+                ShortcutRow(action: "Toggle Split View", keys: "⌥⌘2")
                 ShortcutRow(action: "Search History", keys: "⌘F")
                 ShortcutRow(action: "Settings", keys: "⌘,")
                 ShortcutRow(action: "Stop or Dismiss", keys: "Esc")

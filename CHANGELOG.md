@@ -1,5 +1,25 @@
 # Changelog
 
+## [3.0.0](https://github.com/swihpi/PromptFoundry/releases/tag/v3.0.0) — 2026-12-12
+
+### Workspace
+
+- Added a document view with heading and code formatting, raw text editing and manual composition. Switch to a resizable split view with ⌥⌘2. The layout persists across launches.
+- Added System, Library and Graphite appearance settings. V2 always used a dark theme.
+- Moved library navigation to a collapsible sidebar. ⌘F opens search and ⌃⌘S toggles the sidebar.
+- Moved target, task, files, context, tags and refinement settings into Options. The prompt footer keeps Copy, Clarify and Run in Codex accessible. Its menu includes both export formats and the app-server task route.
+- Replaced inline Answer & Refine with a dedicated Clarify sheet showing optional answers and progress.
+
+### Editing and persistence
+
+- Flush pending automatic saves before switching records. Offer Save, Discard and Cancel for unsaved drafts or manual edits. Keep the active title synchronized after a sidebar rename.
+- Show selected file counts and remove stale selections when references are removed. Restore versions without carrying over temporary file selections or pending answers.
+- Added regression coverage for rapid switching, renaming and manual save decisions. Build-only packaging no longer terminates a running copy.
+
+### Upgrade
+
+Install `PromptFoundry-V3.app` from the 3.0.0 DMG. V3 retains the V2 bundle identifier, preferences and local store. Quit V2 first. The V1 library remains separate. [See the illustrated guide](README.md#whats-new-in-30).
+
 ## [2.0.0](https://github.com/swihpi/PromptFoundry/releases/tag/v2.0.0) — 2026-11-06
 
 ### Added

@@ -73,7 +73,7 @@ struct CodexReviewSheet: View {
                     .fill(FoundryStyle.accent.gradient)
                 Image(systemName: "terminal.fill")
                     .font(.title2)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(FoundryStyle.onAccent)
             }
             .frame(width: 44, height: 44)
             VStack(alignment: .leading, spacing: 3) {

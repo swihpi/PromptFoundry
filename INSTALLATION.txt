@@ -1,12 +1,12 @@
-PromptFoundry V2 2.0.0
+PromptFoundry 3.0.0 for Apple silicon · macOS 14 or later
 
-1. Drag PromptFoundry-V2 to Applications.
-2. Open PromptFoundry-V2 from Finder. The original PromptFoundry remains separate.
-3. This build has no Apple Developer ID signature and is not notarized. If macOS blocks it, try Control-click > Open. On recent macOS versions, go to System Settings > Privacy & Security > Security > Open Anyway after the first blocked launch, authenticate, and confirm Open. Do not disable Gatekeeper globally.
-4. Complete the first-launch assistant to locate the Codex CLI, verify your own Codex account, and choose a projects folder.
+1. If you have V2, save your work and quit it first. You can export a backup in Settings → General → Export Library.
+2. Drag PromptFoundry-V3 into Applications. Launch PromptFoundry-V3 from there.
+3. On a new installation, follow the setup assistant to locate Codex and choose a projects folder. Use your own Codex account.
+4. Choose System, Library or Graphite in Settings → General. Press Option-Command-2 for split view.
 
-PromptFoundry contains no developer API key, Codex token, account, or personal computer path. Codex authentication is owned by the Codex CLI installed on your Mac. PromptFoundry continues to use the local Codex app-server integration.
+V3 reuses the V2 library and preferences. Run only one of these versions at a time. V1 keeps its separate library.
 
-This build is independent software and is not affiliated with or endorsed by OpenAI.
+This build is ad-hoc signed and has no Apple Developer ID signature or notarization. Verify your DMG against the SHA-256 digest on the GitHub release page. See the repository README for installation help.
 
-V2 uses separate preferences and prompt storage. On first launch it copies an existing V1 library without saving changes to the V1 store. The libraries do not synchronize afterwards.
+PromptFoundry is independent software unaffiliated with Apple or OpenAI.

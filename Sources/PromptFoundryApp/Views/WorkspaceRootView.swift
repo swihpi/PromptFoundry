@@ -5,8 +5,9 @@ import SwiftUI
 struct WorkspaceRootView: View {
     @ObservedObject var viewModel: WorkspaceViewModel
     @ObservedObject private var library: PromptLibraryStore
-    @State private var columnVisibility = NavigationSplitViewVisibility.all
-    @State private var showLibrary = false
+    @AppStorage("workspaceSplit") private var split = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @FocusState private var searching: Bool
     @SceneStorage("historySidebarVisible") private var historySidebarVisible = true
     @AppStorage(SettingsKeys.onboardingCompleted) private var onboardingCompleted = false
 
@@ -16,75 +17,93 @@ struct WorkspaceRootView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 18) {
-                Text("PromptFoundry").font(.system(size: 24, weight: .bold, design: .rounded))
-                Text("V2").font(.caption.weight(.bold)).foregroundStyle(FoundryStyle.accent)
-                Divider().frame(height: 24)
-                Text(viewModel.draft.title).font(.title3).lineLimit(1)
-                Spacer()
-                connectionIndicator
-                SettingsLink { Image(systemName: "gearshape") }.help("Settings")
-            }.padding(.horizontal, 28).padding(.vertical, 16)
-            Divider()
-            HStack(spacing: 16) {
-                TextField("Search prompt library", text: $viewModel.historySearch)
-                    .textFieldStyle(.roundedBorder).frame(width: 220)
-                    .onChange(of: viewModel.historySearch) { showLibrary = true }
-                ForEach(HistoryFilter.allCases) { filter in
-                    Button(filter.rawValue) { viewModel.historyFilter = filter; viewModel.selectedTag = nil; showLibrary = true }
-                        .foregroundStyle(viewModel.historyFilter == filter ? FoundryStyle.accent : .secondary)
-                        .buttonStyle(.plain)
+        HStack(spacing: 0) {
+            if historySidebarVisible {
+                VStack(spacing: 0) {
+                    HistorySidebarView(viewModel: viewModel, searching: $searching)
+                    Divider()
+                    HStack {
+                        connectionIndicator
+                        Spacer()
+                        SettingsLink { Label("Settings", systemImage: "gearshape").labelStyle(.iconOnly) }
+                            .buttonStyle(.plain).help("Settings")
+                    }.padding(18)
                 }
-                Button("Library", systemImage: "rectangle.grid.1x2") { showLibrary.toggle() }
-                    .popover(isPresented: $showLibrary) {
-                        HistorySidebarView(viewModel: viewModel).frame(width: 460, height: 550)
-                    }
-                Spacer()
-                Button("New Prompt", systemImage: "square.and.pencil") { viewModel.newPrompt() }
-                    .buttonStyle(.borderedProminent)
-            }.padding(.horizontal, 28).padding(.vertical, 14)
-            if !viewModel.filteredRecords.isEmpty {
-                HStack(spacing: 20) {
-                    ForEach(Array(viewModel.filteredRecords.prefix(3))) { record in
-                        Button { viewModel.select(record) } label: {
-                            Text(record.title).lineLimit(1).font(.callout.weight(.medium))
-                                .foregroundStyle(viewModel.selectedID == record.id ? FoundryStyle.accent : .secondary)
-                        }.buttonStyle(.plain)
-                        Divider().frame(height: 16)
-                    }
-                    Spacer()
-                    Menu {
-                        Picker("Sort", selection: $viewModel.sort) {
-                            ForEach(PromptSort.allCases) { Text($0.rawValue).tag($0) }
-                        }
-                    } label: { Label("Sort", systemImage: "arrow.up.arrow.down") }.fixedSize()
-                }.padding(.horizontal, 28).padding(.bottom, 14)
+                .frame(width: 252)
+                .background(FoundryStyle.sidebar.opacity(0.74))
+                .background(.regularMaterial)
+                .transition(.move(edge: .leading).combined(with: .opacity))
+                Divider()
             }
-            Divider()
-            HSplitView {
-                RoughIdeaView(viewModel: viewModel).frame(minWidth: 470)
-                ProfessionalPromptView(viewModel: viewModel).frame(minWidth: 530)
+            if split {
+                HSplitView {
+                    RoughIdeaView(viewModel: viewModel, split: true)
+                        .frame(minWidth: 384, idealWidth: 425, maxWidth: .infinity, maxHeight: .infinity)
+                        .background(FoundryStyle.inset.opacity(0.68))
+                    ProfessionalPromptView(viewModel: viewModel, split: true)
+                        .frame(minWidth: 462, maxWidth: .infinity)
+                }
+            } else {
+                ProfessionalPromptView(viewModel: viewModel, split: false)
             }
         }
-        .background(Color(red: 0.035, green: 0.043, blue: 0.052))
+        .background(FoundryStyle.canvas)
         .navigationTitle(viewModel.draft.title)
         .toolbar {
-            ToolbarItem(placement: .navigation) {
-                Button { toggleSidebar() } label: { Label("Toggle History", systemImage: "sidebar.left") }
-                    .help("Show or hide prompt history")
+            ToolbarItemGroup(placement: .navigation) {
+                Button("Toggle Library", systemImage: "sidebar.left") {
+                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.18)) { historySidebarVisible.toggle() }
+                }.help("Show or hide the library (⌃⌘S)").keyboardShortcut("s", modifiers: [.control, .command])
+                Button("New Prompt", systemImage: "square.and.pencil") { viewModel.navigate(.new) }
+                    .help("New prompt (⌘N)")
             }
-            ToolbarItemGroup(placement: .primaryAction) {
-                if viewModel.generationState == .generating {
-                    Button(role: .cancel) { viewModel.stopGeneration() } label: { Label("Stop", systemImage: "stop.fill") }
-                        .help("Stop generation (Esc)")
-                } else {
-                    Button { viewModel.generate() } label: { Label("Generate", systemImage: "wand.and.stars") }
-                        .disabled(!viewModel.canGenerate)
-                        .help("Generate professional prompt (Command-Return)")
+            ToolbarItem(placement: .principal) {
+                if split {
+                    TextField("Prompt title", text: $viewModel.draft.title)
+                        .textFieldStyle(.plain).multilineTextAlignment(.center).font(.headline)
+                        .frame(width: 320).disabled(viewModel.generationState == .generating)
                 }
             }
+            ToolbarItemGroup(placement: .primaryAction) {
+                if !historySidebarVisible { connectionIndicator }
+                Button("Versions", systemImage: "clock.arrow.circlepath") { viewModel.showVersionBrowser = true }
+                    .disabled(viewModel.selectedRecord?.versions.isEmpty != false || viewModel.generationState == .generating)
+                    .help("Compare and restore previous versions")
+                if let record = viewModel.selectedRecord {
+                    Button("Favorite", systemImage: record.isFavorite ? "star.fill" : "star") {
+                        viewModel.toggleFavorite(record)
+                    }.help(record.isFavorite ? "Remove from Favorites" : "Add to Favorites")
+                }
+                Button("Save", systemImage: "square.and.arrow.down") { viewModel.save() }
+                    .disabled(viewModel.draft.originalIdea.isEmpty && viewModel.draft.professionalPrompt.isEmpty)
+                    .help("Save prompt (⌘S)")
+                Button(split ? "Document view" : "Split view", systemImage: split ? "rectangle" : "rectangle.split.2x1") {
+                    split.toggle()
+                }.help(split ? "Switch to document view" : "Show idea and prompt side by side")
+                .keyboardShortcut("2", modifiers: [.command, .option])
+                Menu {
+                    Button("Search Library", systemImage: "magnifyingglass") {
+                        historySidebarVisible = true
+                        DispatchQueue.main.async { searching = true }
+                    }
+                    Toggle("Split View", isOn: $split)
+                    Divider()
+                    SettingsLink { Text("Settings…") }
+                } label: { Label("View options", systemImage: "ellipsis.circle") }
+            }
         }
+        .onChange(of: viewModel.searchRequest) {
+            historySidebarVisible = true
+            DispatchQueue.main.async { searching = true }
+        }
+        .alert("Save changes before switching prompts?", isPresented: Binding(
+            get: { viewModel.pendingNavigation != nil },
+            set: { _ in }
+        )) {
+            Button("Save") { viewModel.resolveNavigation(save: true) }
+            Button("Discard", role: .destructive) { viewModel.resolveNavigation(save: false) }
+            Button("Cancel", role: .cancel) { viewModel.pendingNavigation = nil }
+        } message: { Text("This prompt has unsaved changes.") }
         .overlay(alignment: .top) {
             if let feedback = viewModel.feedback {
                 FeedbackBanner(message: feedback.message)
@@ -92,13 +111,8 @@ struct WorkspaceRootView: View {
                     .padding(.top, 12)
             }
         }
-        .animation(.snappy(duration: 0.25), value: viewModel.feedback)
-        .onAppear {
-            columnVisibility = historySidebarVisible ? .all : .doubleColumn
-        }
-        .onChange(of: columnVisibility) { _, value in historySidebarVisible = value == .all }
+        .animation(reduceMotion ? nil : .snappy(duration: 0.25), value: viewModel.feedback)
         .sheet(isPresented: $viewModel.showCodexReview) { CodexReviewSheet(viewModel: viewModel) }
-        .onChange(of: viewModel.selectedID) { showLibrary = false }
         .sheet(isPresented: $viewModel.showVersionBrowser) { VersionBrowserView(viewModel: viewModel) }
         .sheet(isPresented: Binding(get: { !onboardingCompleted }, set: { _ in })) {
             FirstLaunchSetupView(isCompleted: $onboardingCompleted)
@@ -117,7 +131,7 @@ struct WorkspaceRootView: View {
 
     @ViewBuilder private var connectionIndicator: some View {
         switch viewModel.codexStatus {
-        case .connected: Label("Codex connected", systemImage: "circle.fill").foregroundStyle(.green).font(.caption)
+        case .connected: HStack(spacing: 7) { Circle().fill(FoundryStyle.accent).frame(width: 7, height: 7); Text("Codex connected").foregroundStyle(.secondary).font(.callout) }
         case .checking: ProgressView().controlSize(.small)
         case .unavailable: Button("Reconnect Codex") { Task { await viewModel.refreshConnections() } }.foregroundStyle(.orange)
         }
@@ -125,10 +139,6 @@ struct WorkspaceRootView: View {
 
     private var errorPresented: Binding<Bool> {
         Binding(get: { viewModel.errorMessage != nil }, set: { if !$0 { viewModel.errorMessage = nil } })
-    }
-
-    private func toggleSidebar() {
-        showLibrary.toggle()
     }
 
     private func copyRawResponse() {

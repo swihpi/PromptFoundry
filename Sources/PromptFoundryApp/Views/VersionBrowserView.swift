@@ -34,13 +34,13 @@ struct VersionBrowserView: View {
                     Divider()
                     Toggle("Compare with current prompt", isOn: $compare)
                     if compare {
-                        Text("Red − removed from the selected version · Blue + added in the current prompt").font(.caption).foregroundStyle(.secondary)
+                        Text("− Removed from the selected version    + Added in the current prompt").font(.caption).foregroundStyle(.secondary)
                     }
                     ScrollView {
                         if compare, let prior = version.draft?.professionalPrompt {
                             VStack(alignment: .leading, spacing: 4) {
                                 ForEach(Array(PromptComparison.lines(before: prior, after: viewModel.draft.professionalPrompt).enumerated()), id: \.offset) { _, line in
-                                    Text(line.text).foregroundStyle(line.kind == .removed ? Color.red : line.kind == .added ? Color.cyan : Color.secondary)
+                                    Text(line.text).foregroundStyle(line.kind == .removed ? Color.red : line.kind == .added ? FoundryStyle.accent : Color.secondary)
                                         .frame(maxWidth: .infinity, alignment: .leading).textSelection(.enabled)
                                 }
                             }.font(.system(size: 14, design: .monospaced))
