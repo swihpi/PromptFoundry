@@ -10,7 +10,7 @@ struct SettingsView: View {
     @AppStorage(SettingsKeys.defaultCodexEffort) private var codexEffortRaw = ReasoningEffort.medium.rawValue
     @AppStorage(SettingsKeys.defaultTarget) private var targetRaw = PromptTarget.codex.rawValue
     @AppStorage(SettingsKeys.defaultProjectDirectory) private var projectDirectory = ""
-    @AppStorage(SettingsKeys.appearance) private var appearance = "system"
+    @AppStorage(SettingsKeys.appearance) private var appearance = FoundryAppearance.dark
     @AppStorage(SettingsKeys.automaticSave) private var automaticSave = true
     @AppStorage(SettingsKeys.codexNeverAsk) private var codexNeverAsk = false
     @State private var apiKey = ""
@@ -41,9 +41,8 @@ struct SettingsView: View {
                 Picker("Target", selection: $targetRaw) { ForEach(PromptTarget.allCases) { Text($0.rawValue).tag($0.rawValue) } }
                 Toggle("Save meaningful edits automatically", isOn: $automaticSave)
                 Picker("Appearance", selection: $appearance) {
-                    Text("System").tag("system")
-                    Text("Library · Light").tag("light")
-                    Text("Graphite · Dark").tag("dark")
+                    Text("Dark").tag(FoundryAppearance.dark)
+                    Text("Light").tag(FoundryAppearance.light)
                 }.pickerStyle(.segmented)
             }
             Section("Local History") {

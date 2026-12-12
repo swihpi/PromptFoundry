@@ -13,9 +13,10 @@ final class PromptFoundryAppDelegate: NSObject, NSApplicationDelegate {
 struct PromptFoundryApp: App {
     @NSApplicationDelegateAdaptor(PromptFoundryAppDelegate.self) private var appDelegate
     @StateObject private var appModel: AppModel
-    @AppStorage(SettingsKeys.appearance) private var appearance = "system"
+    @AppStorage(SettingsKeys.appearance) private var appearance = FoundryAppearance.dark
 
     init() {
+        FoundryAppearance.register(in: .standard)
         UserDefaults.standard.register(defaults: [
             SettingsKeys.defaultRefinerModel: "gpt-5.6-terra",
             SettingsKeys.defaultRefinerEffort: ReasoningEffort.medium.rawValue,
@@ -24,7 +25,6 @@ struct PromptFoundryApp: App {
             SettingsKeys.defaultCodexEffort: ReasoningEffort.medium.rawValue,
             SettingsKeys.defaultTarget: PromptTarget.codex.rawValue,
             SettingsKeys.automaticSave: true,
-            SettingsKeys.appearance: "system",
             SettingsKeys.codexNeverAsk: false,
             SettingsKeys.onboardingCompleted: false
         ])
@@ -36,7 +36,8 @@ struct PromptFoundryApp: App {
             WorkspaceRootView(viewModel: appModel.workspace)
                 .environmentObject(appModel)
                 .frame(minWidth: 1_120, minHeight: 630)
-                .preferredColorScheme(preferredColorScheme)
+                .preferredColorScheme(appearance.scheme)
+                .onChange(of: appearance, initial: true) { _, value in value.apply() }
         }
         .windowToolbarStyle(.unified(showsTitle: false))
         .defaultSize(width: 1_320, height: 820)
@@ -45,17 +46,11 @@ struct PromptFoundryApp: App {
         Settings {
             SettingsView()
                 .environmentObject(appModel)
-                .preferredColorScheme(preferredColorScheme)
+                .preferredColorScheme(appearance.scheme)
+                .onChange(of: appearance, initial: true) { _, value in value.apply() }
         }
     }
 
-    private var preferredColorScheme: ColorScheme? {
-        switch appearance {
-        case "light": return .light
-        case "dark": return .dark
-        default: return nil
-        }
-    }
 }
 
 private struct PromptFoundryCommands: Commands {

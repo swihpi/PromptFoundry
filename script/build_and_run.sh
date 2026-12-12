@@ -63,8 +63,8 @@ cat >"$INFO_PLIST" <<PLIST
   <key>CFBundleDisplayName</key><string>PromptFoundry-V3</string>
   <key>CFBundleIconFile</key><string>PromptFoundry</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>3.0.0</string>
-  <key>CFBundleVersion</key><string>30</string>
+  <key>CFBundleShortVersionString</key><string>3.0.1</string>
+  <key>CFBundleVersion</key><string>31</string>
   <key>LSMinimumSystemVersion</key><string>$MIN_SYSTEM_VERSION</string>
   <key>NSPrincipalClass</key><string>NSApplication</string>
   <key>NSHighResolutionCapable</key><true/>

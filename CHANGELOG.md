@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.1](https://github.com/swihpi/PromptFoundry/releases/tag/v3.0.1) — 2026-12-12
+
+- Dark is now the default, including for upgrades from System. Explicit Light and Dark choices are preserved.
+- Use the sun or moon in the toolbar, or choose Dark or Light in Settings → General. Both controls share a saved preference.
+- Applied the preference to the app and its windows so that sheets and popovers follow the workspace.
+- Updated the document, split and clarification screenshots to show Dark consistently. Added a regression check for initial appearance and preference migration.
+
 ## [3.0.0](https://github.com/swihpi/PromptFoundry/releases/tag/v3.0.0) — 2026-12-12
 
 ### Workspace

@@ -93,6 +93,20 @@ final class WorkflowTests {
         XCTAssertThrowsError(try FileContextReader.read(url))
     }
 
+    func testAppearancePreference() {
+        let suite = "FoundryAppearanceTests." + UUID().uuidString
+        let preferences = UserDefaults(suiteName: suite)!
+        defer { preferences.removePersistentDomain(forName: suite) }
+        let key = SettingsKeys.appearance
+        FoundryAppearance.register(in: preferences)
+        XCTAssertEqual(preferences.string(forKey: key), "dark")
+        for (saved, expected) in [("system", "dark"), ("light", "light"), ("dark", "dark")] {
+            preferences.set(saved, forKey: key)
+            FoundryAppearance.register(in: preferences)
+            XCTAssertEqual(preferences.string(forKey: key), expected)
+        }
+    }
+
     func testLibraryNavigation() throws {
         let vm = try makeVM(ControlledRefiner())
         let defaults = UserDefaults.standard
@@ -145,6 +159,8 @@ enum WorkflowVerification {
         print("PASS replacement versions, clarification persistence and handoff modes")
         try await tests.testFileContextIsOptInAndBounded()
         print("PASS file context opt-in and size limits")
+        tests.testAppearancePreference()
+        print("PASS dark default, System migration and saved appearance")
         try tests.testLibraryNavigation()
         print("PASS rapid library switching, rename and manual save decisions")
         tests.testComparisonRepresentsBothDocuments()

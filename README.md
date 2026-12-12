@@ -2,9 +2,9 @@
 
 Turn a rough idea into an editable prompt on your Mac. Review the assumptions, answer open questions, then copy the result, export it or open a draft in Codex.
 
-**[Download 3.0.0 for macOS](https://github.com/swihpi/PromptFoundry/releases/download/v3.0.0/PromptFoundry-V3-3.0.0-unsigned.dmg)** · [What's new](#whats-new-in-30) · [Release notes](https://github.com/swihpi/PromptFoundry/releases/tag/v3.0.0)
+**[Download 3.0.1 for macOS](https://github.com/swihpi/PromptFoundry/releases/download/v3.0.1/PromptFoundry-V3-3.0.1-unsigned.dmg)** · [What's new](#whats-new-in-30) · [Release notes](https://github.com/swihpi/PromptFoundry/releases/tag/v3.0.1)
 
-![Library showing the idea and formatted prompt in document view](Docs/screenshots/v3/library.png)
+![Dark mode showing the idea and formatted prompt in document view](Docs/screenshots/v3/library.png)
 
 ## Download and install
 
@@ -12,11 +12,11 @@ Use an Apple silicon Mac running macOS 14 or later. The default refinement provi
 
 | Version | Installer | Release notes |
 | --- | --- | --- |
-| **V3 · 3.0.0 — current** | [Download V3 DMG](https://github.com/swihpi/PromptFoundry/releases/download/v3.0.0/PromptFoundry-V3-3.0.0-unsigned.dmg) | [V3 release](https://github.com/swihpi/PromptFoundry/releases/tag/v3.0.0) |
+| **V3 · 3.0.1 — current** | [Download V3 DMG](https://github.com/swihpi/PromptFoundry/releases/download/v3.0.1/PromptFoundry-V3-3.0.1-unsigned.dmg) | [V3 release](https://github.com/swihpi/PromptFoundry/releases/tag/v3.0.1) |
 | V2 · 2.0.0 | [Download V2 DMG](https://github.com/swihpi/PromptFoundry/releases/download/v2.0.0/PromptFoundry-V2-2.0.0-unsigned.dmg) | [V2 release](https://github.com/swihpi/PromptFoundry/releases/tag/v2.0.0) |
 | V1 · 1.0.0 — previous | [Download original V1 DMG](https://github.com/swihpi/PromptFoundry/releases/download/v1.0.0/PromptFoundry-1.0.0-unsigned.dmg) | [V1 release](https://github.com/swihpi/PromptFoundry/releases/tag/v1.0.0) |
 
-1. Save your work and quit V2. For a backup, use **Settings → General → Export Library** before quitting.
+1. Save your work and quit any running copy of PromptFoundry. If upgrading V3, replace the previous V3 app in Applications. For a backup, use **Settings → General → Export Library** before quitting.
 2. Open the DMG and drag **PromptFoundry-V3.app** into Applications. Launch that copy.
 3. **V2 users** keep the same local library, versions and preferences. There is no manual import. V2 and V3 share storage, so run one at a time. **V1 users** retain the separate original library and the existing one-time import behavior.
 4. On a new setup, follow the assistant to connect your own Codex installation and select a projects folder.
@@ -28,7 +28,7 @@ This community build is deliberately distributed without an Apple Developer ID s
 Only override Gatekeeper when the DMG came from this repository's official release and its checksum matches the value below:
 
 ```text
-V3 SHA-256: 7185e651d9cdb6b5a9569b7a71ff1b831d5d6ba7cd57d72400707f74b7bc8cbd
+V3 SHA-256: c1f6d69e6273f69f9cd0b97ada2716b233a8fe88c789dff09fcbe901dc05797f
 V2 SHA-256: d9845670734b1573989fd8c853813636ccfa8952f329f08b335beb85b9804b36
 V1 SHA-256: 378ac6370cd1e5c902dfc99d1645242269eea14ac53c3f76eccfb773744a84d9
 ```
@@ -45,6 +45,8 @@ Do not disable Gatekeeper globally. The per-app **Open** or **Open Anyway** acti
 
 ## What’s new in 3.0
 
+**3.0.1** opens in Dark by default. Switch between Dark and Light with the sun or moon in the toolbar. [Original 3.0.0 release](https://github.com/swihpi/PromptFoundry/releases/tag/v3.0.0)
+
 ### Read the result and edit the source
 
 Document view places your idea above the generated prompt in a single reading column. Headings stand out, and fenced code uses a monospaced font. Click **Edit** to work on the original text, including Markdown markers. **Preview** returns to the formatted view. Copy and handoff still use the underlying prompt text. You can also start with **Write a prompt yourself** and skip generation.
@@ -53,11 +55,11 @@ Document view places your idea above the generated prompt in a single reading co
 
 Press **⌥⌘2** to switch to split view. Drag the divider to give a long brief or a detailed answer more room. The idea pane keeps the depth slider visible. Choose **Apply to Prompt** to adjust the existing result, or **Generate again** to start from the idea. PromptFoundry remembers your layout.
 
-![Graphite showing the same example in split view](Docs/screenshots/v3/graphite.png)
+![Dark mode showing the same example in split view](Docs/screenshots/v3/graphite.png)
 
 ### Choose your appearance independently
 
-V2 used a fixed dark appearance. V3 follows macOS by default. In **Settings → General**, select **Library** for a light workspace with sage accents or **Graphite** for dark surfaces and muted lavender controls. Either appearance works in either layout.
+**Dark is the default.** Click the sun in the toolbar to switch to Light, or the moon to return to Dark. You can also choose **Settings → General → Appearance**. Both layouts, Settings and the clarification sheet use the same choice. PromptFoundry remembers your selection across launches, independently of macOS. An existing Light preference stays Light. The former System setting now opens in Dark.
 
 ### Find a previous draft without leaving the editor
 
@@ -100,19 +102,19 @@ Generation streams into a temporary preview while the previous completed prompt 
 
 The Versions window compares a selected version with the current prompt. Minus signs mark removals and plus signs mark additions. Users can turn comparison off for a plain preview or restore a previous version, preserving the result they are replacing.
 
-![Line comparison in the V2 Versions window](Docs/screenshots/v2/03-version-comparison.png)
+[View historical screenshot — Line comparison in the V2 Versions window](Docs/screenshots/v2/03-version-comparison.png)
 
 ### Review the correct settings for each Codex route
 
 **Run in Codex** sends a prompt and working directory to the desktop app; the model, reasoning, and permissions are selected inside Codex before submission. **Create Codex Task** uses the model, reasoning, and access settings shown in its own review. The interface now separates these routes and describes a desktop handoff as dispatched rather than claiming confirmed creation inside another app.
 
-![V2 desktop handoff review with a generic demonstration folder](Docs/screenshots/v2/04-codex-handoff.png)
+[View historical screenshot — V2 desktop handoff review with a generic demonstration folder](Docs/screenshots/v2/04-codex-handoff.png)
 
 The handoff screenshot uses `/tmp/PromptFoundry-Example` as a generic demonstration path. Each user chooses or automatically creates a project directory on their own Mac.
 
 ## First-launch setup
 
-The setup screenshots below document the shared five-step flow retained from V1; the comparison and handoff images above are historical V2 examples. Current Codex installations may use a newer executable location than the one shown in the historical setup captures.
+The linked setup screenshots below document the shared five-step flow retained from V1; the comparison and handoff images above are historical V2 examples. Current Codex installations may use a newer executable location than the one shown in the historical setup captures.
 
 PromptFoundry does not ship with somebody else's API key or account. The setup assistant connects the app to the Codex installation and authentication that already belong to the user of the Mac. It also establishes a normal projects folder so Codex handoffs do not interrupt the workflow with an unexplained directory picker.
 
@@ -120,31 +122,31 @@ PromptFoundry does not ship with somebody else's API key or account. The setup a
 
 The welcome step explains the operating boundary before anything is configured: Codex owns authentication, prompt history stays local, and every execution handoff is reviewed before it is sent.
 
-![PromptFoundry setup welcome and privacy explanation](Docs/screenshots/setup-01-welcome.png)
+[View historical screenshot — PromptFoundry setup welcome and privacy explanation](Docs/screenshots/setup-01-welcome.png)
 
 ### 2. Locate the Codex CLI
 
 PromptFoundry checks the standard ChatGPT and Codex application locations plus common command-line installation paths. If automatic detection is not suitable, **Locate Codex…** lets the user choose the executable. Only this executable path is saved; PromptFoundry does not import a Codex configuration or credential file.
 
-![PromptFoundry automatically detecting the local Codex CLI](Docs/screenshots/setup-02-find-codex.png)
+[View historical screenshot — PromptFoundry automatically detecting the local Codex CLI](Docs/screenshots/setup-02-find-codex.png)
 
 ### 3. Verify the user's own Codex connection
 
 The connection check asks the selected CLI whether it is ready. If sign-in is needed, **Start Codex Sign-In** launches the Codex-owned authentication flow. Credentials are entered into and stored by Codex, not by PromptFoundry.
 
-![PromptFoundry verifying the user-owned Codex connection](Docs/screenshots/setup-03-connect-codex.png)
+[View historical screenshot — PromptFoundry verifying the user-owned Codex connection](Docs/screenshots/setup-03-connect-codex.png)
 
 ### 4. Choose the projects folder
 
 The default is `~/Documents/PromptFoundry Projects`, or the user can choose an existing folder. This folder is the default workspace for generated Codex tasks; it is not the Codex configuration folder. PromptFoundry still shows the exact working directory in every handoff review.
 
-![PromptFoundry choosing a default Codex projects folder](Docs/screenshots/setup-04-projects-folder.png)
+[View historical screenshot — PromptFoundry choosing a default Codex projects folder](Docs/screenshots/setup-04-projects-folder.png)
 
 ### 5. Confirm the setup
 
 The final step summarizes the executable, connection, projects folder, and local prompt storage before creating the folder and completing setup. Every choice can later be changed in PromptFoundry Settings.
 
-![PromptFoundry setup summary before completion](Docs/screenshots/setup-05-ready.png)
+[View historical screenshot — PromptFoundry setup summary before completion](Docs/screenshots/setup-05-ready.png)
 
 ## Why PromptFoundry exists
 
@@ -252,7 +254,7 @@ PromptFoundry shows a dedicated handoff review before sending a prompt to a work
 
 This is the final checkpoint between prompt preparation and execution. It lets the user confirm not only *what* Codex will receive, but also *where* the task will run and what level of access it may have. Recommendations are applied as sensible defaults, while remaining visible and changeable instead of becoming hidden automation.
 
-The V2 handoff screenshot appears above. The [original V1 review screenshot](assets/screenshots/02-codex-handoff-review.png) is retained for historical reference.
+The V2 handoff screenshot is linked above. The [original V1 review screenshot](assets/screenshots/02-codex-handoff-review.png) is retained for historical reference.
 
 ## From PromptFoundry to Codex
 
@@ -262,7 +264,7 @@ Codex Desktop owns the new chat, which avoids cross-application task ownership c
 
 The following is the historical V1 GarageBand example, retained as documentation of the original handoff. It is not a fresh V2 verification screenshot.
 
-![Historical V1 professional prompt opened in Codex](assets/screenshots/03-codex-injected-prompt.png)
+[View historical screenshot — Historical V1 professional prompt opened in Codex](assets/screenshots/03-codex-injected-prompt.png)
 
 ## How the backend works
 
@@ -315,7 +317,7 @@ General settings control how PromptFoundry fits into everyday Mac use. Choose th
 
 - Default target.
 - Automatic saving for meaningful edits.
-- System, Library (light) or Graphite (dark).
+- Dark (default) or Light.
 - Local database location.
 - Library export, import, and strongly confirmed deletion.
 
@@ -376,7 +378,7 @@ The V3 screenshots use fictional data. The example starts with a request for a l
 
 The original V1 screenshots below are retained as a historical GarageBand example. The rough idea communicates the desired product, reverb focus, visual ambition, dials, presets, and broad professional inspiration—but it does not spell out many engineering and delivery details that determine whether the result will be credible.
 
-![Historical V1 GarageBand workspace](assets/screenshots/01-garageband-workspace.png)
+[View historical screenshot — Historical V1 GarageBand workspace](assets/screenshots/01-garageband-workspace.png)
 
 At default depth 5, PromptFoundry expands that idea into a 979-word implementation brief covering distinct reverb modes, genuine DSP behavior, real-time audio constraints, interface expectations, originality boundaries, scope, testing, Audio Unit validation, direct GarageBand verification, and a definition of done. It also makes clear that controls must be functional and that compilation alone is not evidence of a finished plugin.
 
@@ -384,7 +386,7 @@ That example illustrates the central product idea: preserve the creative request
 
 ## Project status
 
-The build passed 14 core checks and six workflow checks, including rapid prompt switching, manual save decisions, cancellation, version preservation, file limits and comparison reconstruction. The packaged app passed signature verification and matched the release binary. The screenshots use fictional data. No live generation or Codex task submission was part of this release check.
+The build passed 14 core checks and seven workflow checks, including rapid prompt switching, manual save decisions, cancellation, version preservation, file limits and comparison reconstruction. The packaged app passed signature verification and matched the release binary. The screenshots use fictional data. No live generation or Codex task submission was part of this release check.
 
 [Read the changelog](CHANGELOG.md) for all releases.
 

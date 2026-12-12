@@ -1,6 +1,24 @@
 import PromptFoundryCore
 import SwiftUI
 
+enum FoundryAppearance: String {
+    case dark, light
+
+    var scheme: ColorScheme { self == .light ? .light : .dark }
+
+    @MainActor func apply() {
+        NSApp.appearance = NSAppearance(named: self == .light ? .aqua : .darkAqua)
+    }
+
+    static func register(in defaults: UserDefaults) {
+        // Preserve deliberate choices. The retired System option now uses Dark.
+        defaults.register(defaults: [SettingsKeys.appearance: Self.dark.rawValue])
+        if Self(rawValue: defaults.string(forKey: SettingsKeys.appearance) ?? "") == nil {
+            defaults.set(Self.dark.rawValue, forKey: SettingsKeys.appearance)
+        }
+    }
+}
+
 enum FoundryStyle {
     private static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(nsColor: NSColor(name: nil) { appearance in

@@ -5,6 +5,7 @@ import SwiftUI
 struct WorkspaceRootView: View {
     @ObservedObject var viewModel: WorkspaceViewModel
     @ObservedObject private var library: PromptLibraryStore
+    @AppStorage(SettingsKeys.appearance) private var appearance = FoundryAppearance.dark
     @AppStorage("workspaceSplit") private var split = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @FocusState private var searching: Bool
@@ -77,6 +78,10 @@ struct WorkspaceRootView: View {
                 Button("Save", systemImage: "square.and.arrow.down") { viewModel.save() }
                     .disabled(viewModel.draft.originalIdea.isEmpty && viewModel.draft.professionalPrompt.isEmpty)
                     .help("Save prompt (⌘S)")
+                Button(appearance == .dark ? "Switch to Light" : "Switch to Dark",
+                       systemImage: appearance == .dark ? "sun.max" : "moon") {
+                    appearance = appearance == .dark ? .light : .dark
+                }.help(appearance == .dark ? "Switch to Light" : "Switch to Dark")
                 Button(split ? "Document view" : "Split view", systemImage: split ? "rectangle" : "rectangle.split.2x1") {
                     split.toggle()
                 }.help(split ? "Switch to document view" : "Show idea and prompt side by side")

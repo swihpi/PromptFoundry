@@ -1,9 +1,9 @@
-PromptFoundry 3.0.0 for Apple silicon · macOS 14 or later
+PromptFoundry 3.0.1 for Apple silicon · macOS 14 or later
 
 1. If you have V2, save your work and quit it first. You can export a backup in Settings → General → Export Library.
 2. Drag PromptFoundry-V3 into Applications. Launch PromptFoundry-V3 from there.
 3. On a new installation, follow the setup assistant to locate Codex and choose a projects folder. Use your own Codex account.
-4. Choose System, Library or Graphite in Settings → General. Press Option-Command-2 for split view.
+4. Dark is the default. Switch between Dark and Light in the toolbar or Settings → General. Press Option-Command-2 for split view.
 
 V3 reuses the V2 library and preferences. Run only one of these versions at a time. V1 keeps its separate library.
 
